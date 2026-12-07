@@ -1,0 +1,44 @@
+{
+  "_README": "Factory instance for this repo: the Kiro Factory Manual (factory/manual, pinned by submodule) run by Claude Code on GitHub Actions. botLogins holds a placeholder until the GitHub App exists: replace it with <app slug>[bot]. publishing is on disk until the run-record and page store is decided (factory/README.md).",
+  "_schema": 3,
+  "instance": {
+    "name": "sample",
+    "title": "Claude Code Factory",
+    "timezone": "Asia/Tokyo"
+  },
+  "goal": "Turn the factory-labelled issues of this repo into reviewed pull requests to the Next.js app under app/, with a person approving every spec and merging every implementation.",
+  "repo": {
+    "slug": "moritalous/claude-code-factory-manual-sample",
+    "defaultBranch": "main"
+  },
+  "integrations": {
+    "board": {
+      "use": "github",
+      "boardId": "moritalous/claude-code-factory-manual-sample",
+      "scopeLabel": "factory",
+      "columns": {"intake": "intake", "review": "review", "release": "release"},
+      "botLogins": ["claude-code-factory[bot]"],
+      "teamLogins": ["moritalous"]
+    },
+    "codehost": {
+      "use": "github",
+      "botLogins": ["claude-code-factory[bot]"],
+      "teamLogins": ["moritalous"]
+    },
+    "publishing": {
+      "use": "disk",
+      "dir": "/home/runner/factory/pages"
+    },
+    "harness": {
+      "use": "claude-code"
+    }
+  },
+  "workers": {
+    "design": {
+      "verification": [{"script": "ci_green.py", "enabled": false}, {"script": "scripts/app_check.sh"}]
+    },
+    "implement": {
+      "verification": [{"script": "ci_green.py", "enabled": false}, {"script": "scripts/app_check.sh"}]
+    }
+  }
+}

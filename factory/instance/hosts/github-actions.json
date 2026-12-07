@@ -1,0 +1,13 @@
+{
+  "_README": "Host profile for a GitHub-hosted runner (user runner, HOME /home/runner). The workflow renders the bundle to paths.bundle, clones the repo to paths.checkout and runs scripts/runtime/run_worker.py. runtime local keeps run records, leases and state under stateDir, which the workflow restores before and saves after each run (factory/README.md).",
+  "name": "github-actions",
+  "runtime": "local",
+  "paths": {
+    "bundle": "/home/runner/factory/bundle",
+    "checkout": "/home/runner/factory/repo",
+    "worktreeRoot": "/home/runner/factory/worktrees",
+    "stateDir": "/home/runner/factory/state",
+    "python": "python3"
+  },
+  "env": ["GH_TOKEN", "FACTORY_CLAUDE_HOME", "NODE_OPTIONS", "npm_config_cache"]
+}
