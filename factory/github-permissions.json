@@ -1,0 +1,9 @@
+{
+  "_README": "GitHub App installation-token permissions per worker, after the Manual's AWS reference (factory-setup/references/aws-cdk/bin/app.ts). The App must hold every permission listed here, or GitHub refuses the token. A worker not listed gets `default`. Keys are actions/create-github-app-token permission-* inputs.",
+  "default": {"contents": "read", "issues": "write", "pull-requests": "read"},
+  "smoke": {"contents": "read", "issues": "read"},
+  "design": {"contents": "write", "issues": "write", "pull-requests": "write", "checks": "read", "statuses": "read"},
+  "implement": {"contents": "write", "issues": "write", "pull-requests": "write", "checks": "read", "statuses": "read", "actions": "write"},
+  "learn": {"contents": "read", "issues": "read", "pull-requests": "read"},
+  "report": {"contents": "read", "issues": "read", "pull-requests": "read", "checks": "read", "statuses": "read"}
+}

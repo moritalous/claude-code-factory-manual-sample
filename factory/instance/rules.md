@@ -1,0 +1,5 @@
+- The product is the Next.js app under `app/`. Its PR gate is `npm ci && npm run lint && npm run build` run in `app/`; run it before every push.
+- Never change `factory/`, `.github/workflows/` or `.gitmodules`: they are the factory itself, changed only by a person. Route an item that needs them to a person.
+- gh reads `GH_TOKEN` from the environment and git uses gh as its credential helper; never set either, and never print a token.
+- The repo's own agent files are `CLAUDE.md`, `AGENTS.md` and `.claude/` (skills, agents, commands); where a step says steering or custom agents, read these.
+- Run records report `credits` as Claude Code's estimated cost in US dollars.

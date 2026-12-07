@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": [],
+  "additionalProperties": false,
+  "properties": {
+    "binary": { "type": "string", "description": "The Claude Code executable. Default claude." },
+    "home": { "type": "string", "description": "The factory's own Claude directory, where install lays out each worker. FACTORY_CLAUDE_HOME overrides it. Default ~/.claude-factory." },
+    "model": { "type": "string", "description": "Model id when a worker sets none." },
+    "maxTurns": { "type": "integer", "minimum": 1, "description": "Passed as --max-turns when set." },
+    "settingSources": { "type": "string", "description": "Passed as --setting-sources. Default project,local: the checkout's own .claude settings, never the user's." },
+    "extraArgs": { "type": "array", "items": { "type": "string" }, "description": "Appended to every argv before the instruction. Must not set another --output-format." }
+  }
+}

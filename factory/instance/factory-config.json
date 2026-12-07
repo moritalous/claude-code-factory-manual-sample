@@ -1,0 +1,75 @@
+{
+  "_README": "Factory instance for this repo: the Kiro Factory Manual (factory/manual, pinned by submodule) run by Claude Code on GitHub Actions (factory/README.md). timezone is UTC because GitHub Actions schedules are UTC. learn's timeout is cut to 50 minutes so a run ends before its one-hour GitHub App and Anthropic tokens do. botLogins is the factory's GitHub App, moritalous-claude-factory; the workflow refuses to run when it does not match the App's login.",
+  "_schema": 3,
+  "instance": {
+    "name": "sample",
+    "title": "Claude Code Factory",
+    "timezone": "UTC"
+  },
+  "goal": "Turn the factory-labelled issues of this repo into reviewed pull requests to the Next.js app under app/, with a person approving every spec and merging every implementation.",
+  "repo": {
+    "slug": "moritalous/claude-code-factory-manual-sample",
+    "defaultBranch": "main"
+  },
+  "integrations": {
+    "board": {
+      "use": "github",
+      "boardId": "moritalous/claude-code-factory-manual-sample",
+      "scopeLabel": "factory",
+      "columns": {
+        "intake": "intake",
+        "review": "review",
+        "release": "release"
+      },
+      "botLogins": [
+        "moritalous-claude-factory[bot]"
+      ],
+      "teamLogins": [
+        "moritalous"
+      ]
+    },
+    "codehost": {
+      "use": "github",
+      "botLogins": [
+        "moritalous-claude-factory[bot]"
+      ],
+      "teamLogins": [
+        "moritalous"
+      ]
+    },
+    "publishing": {
+      "use": "disk",
+      "dir": "/home/runner/factory/pages"
+    },
+    "harness": {
+      "use": "claude-code"
+    }
+  },
+  "workers": {
+    "design": {
+      "verification": [
+        {
+          "script": "ci_green.py",
+          "enabled": false
+        },
+        {
+          "script": "scripts/app_check.sh"
+        }
+      ]
+    },
+    "implement": {
+      "verification": [
+        {
+          "script": "ci_green.py",
+          "enabled": false
+        },
+        {
+          "script": "scripts/app_check.sh"
+        }
+      ]
+    },
+    "learn": {
+      "timeoutSecs": 3000
+    }
+  }
+}

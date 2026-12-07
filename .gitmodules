@@ -1,0 +1,3 @@
+[submodule "factory/manual"]
+	path = factory/manual
+	url = https://github.com/kirodotdev-labs/sample-kiro-factory-manual
