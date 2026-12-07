@@ -1,0 +1,30 @@
+# Fails a pull request in which the factory (its GitHub App) changes the factory itself, beyond the
+# config keys factory/tools/guard.py allows. Make "factory-guard / guard" a required check on main.
+name: factory-guard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The factory changes only what it may
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        # Run the guard from the base branch, so a pull request cannot change the check it is held to.
+        run: |
+          if ! git cat-file -e "$BASE:factory/tools/guard.py" 2>/dev/null; then
+            echo "the base branch has no guard yet; nothing to check"; exit 0
+          fi
+          git show "$BASE:factory/tools/guard.py" > "$RUNNER_TEMP/guard.py"
+          python3 "$RUNNER_TEMP/guard.py" --base "$BASE" --head "$HEAD" --author "$AUTHOR"
