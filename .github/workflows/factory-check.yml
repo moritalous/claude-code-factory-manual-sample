@@ -1,0 +1,30 @@
+# Checks a change to the factory before it lands: the harness and tool tests, the render, every
+# worker's dry run, and that factory.yml's schedules match the rendered workers.
+name: factory-check
+
+on:
+  pull_request:
+    paths: ["factory/**", ".gitmodules", ".github/workflows/factory*.yml"]
+  push:
+    branches: [main]
+    paths: ["factory/**", ".gitmodules", ".github/workflows/factory*.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Tests
+        run: python3 -m unittest discover -s factory/tests -v
+      - name: Render and dry-run every worker
+        run: |
+          FACTORY_DRY_RUN_OUT="$RUNNER_TEMP/bundle" factory/dry-run.sh > "$RUNNER_TEMP/dry-run.json"
+          echo "dry run: $(grep -c '"worker"' "$RUNNER_TEMP/dry-run.json") workers"
+      - name: Schedules match the workers
+        run: python3 factory/tools/plan.py schedule --bundle "$RUNNER_TEMP/bundle" --workflow .github/workflows/factory.yml --check
