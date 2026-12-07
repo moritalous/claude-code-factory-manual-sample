@@ -8,7 +8,7 @@
 
 ## 望む結果
 
-`app/` で Biome によるフォーマットと Lint を実行でき、書式の検査が `npm run lint` 経由で CI（`.github/workflows/app-ci.yml:L30`）でも強制される。ESLint を残すか置き換えるかの判断と理由が実装 PR に書かれている。
+`app/` で Biome によるフォーマットと Lint を実行でき、書式の検査が `npm run lint` 経由で CI（`.github/workflows/app-ci.yml:L30`）でも強制される（design.md 未決事項 2 で eng が「含めない」を選ぶと、この文と R5 が変わる）。ESLint を残すか置き換えるかの判断と理由が実装 PR に書かれている。
 
 ## 範囲
 
@@ -32,6 +32,7 @@
 - AC2.4: ESLint の無視対象（`app/eslint.config.mjs:L9-L15` の `.next/**`、`out/**`、`build/**`、`next-env.d.ts`）と `app/.gitignore` の対象を Biome も検査しない。`node_modules/` 配下を検査しない。
 - AC2.5: `public/` 配下の SVG（`app/public/*.svg`、5 ファイル）を検査しない。
 - AC2.6: `package-lock.json` を書き換えない（`npm run format` 実行後も `git diff app/package-lock.json` が空）。
+- AC2.7: Biome の `react` / `next` ドメインの規則（`useHookAtTopLevel`、`useExhaustiveDependencies`、`noImgElement` ほか）を実行しない。React Hooks と Next.js 固有の規則は ESLint だけが検査する。例: `app/app/page.tsx` に条件付きの Hook 呼び出しと `<img>` 要素を一時的に入れても、`npm run check` はこれらを報告しない。
 
 ### R3. 既存コードで `npx biome check` が通る
 
@@ -43,12 +44,12 @@
 - AC4.1: `npm run format` が書式の修正と Biome の安全な自動修正（import 整列を含む）をファイルに書き込む。
 - AC4.2: `npm run check` は検査のみ行い、ファイルを書き換えない。違反がなければ終了コード 0、あれば非 0。
 - AC4.3: `app/app/page.tsx` の 1 行のインデントを 4 スペースに変えると、`npm run check` は非 0 で終わり、ファイルは変わらない。続けて `npm run format` を実行すると元の書式に戻り、`npm run check` は 0 で終わる。
-- AC4.4: `npm run format` の直後に `npm run check` を実行すると、常に 0 で終わる（format と check が同じ規則を使う）。
+- AC4.4: `npm run format` の直後に `npm run check` を実行すると、書式違反と import 整列の違反は報告されない。安全な修正を持たない Lint 違反（unsafe な修正だけを持つ規則、例: `lint/suspicious/noDoubleEquals`、または修正を持たない規則）は `format` で直らず、`check` は非 0 で終わる。
 
 ### R5. `npm run lint` が ESLint と Biome の両方を実行する
 
 - AC5.1: `npm run lint` は ESLint を従来どおり実行し（`app/eslint.config.mjs` は無変更）、続けて Biome の検査（R4 の `check` と同じ規則）を実行する。
-- AC5.2: ESLint がエラーを出すと `npm run lint` は非 0 で終わる。例: `app/app/page.tsx` で条件分岐内で React Hook を呼ぶ（`react-hooks/rules-of-hooks`）。
+- AC5.2: ESLint がエラーを出すと `npm run lint` は非 0 で終わる。例: `app/app/page.tsx` で条件分岐内で React Hook を呼ぶ（`react-hooks/rules-of-hooks`）。Biome はこの違反を報告しない（AC2.7）。
 - AC5.3: Biome の検査が失敗すると `npm run lint` は非 0 で終わる。例: AC4.3 のインデント違反。
 - AC5.4: main の既存コードに対して `npm run lint` は 0 で終わる。
 
