@@ -136,16 +136,6 @@ jobs:
           git -C "$FACTORY_HOME/repo" config --local user.name "$bot"
           git -C "$FACTORY_HOME/repo" config --local user.email "$bot_id+$bot@users.noreply.github.com"
 
-      - name: Anthropic identity token
-        env:
-          AUDIENCE: ${{ vars.ANTHROPIC_OIDC_AUDIENCE }}
-        run: |
-          [ -n "$AUDIENCE" ] || { echo "set the repository variable ANTHROPIC_OIDC_AUDIENCE to the federation rule's audience"; exit 1; }
-          umask 077
-          curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" \
-            | python3 -c 'import json, sys; print(json.load(sys.stdin)["value"], end="")' > "$RUNNER_TEMP/anthropic-identity.jwt"
-
       - name: Run
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -155,13 +145,28 @@ jobs:
           ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          AUDIENCE: ${{ vars.ANTHROPIC_OIDC_AUDIENCE || 'https://api.anthropic.com' }}
         run: |
+          # A GitHub identity token lasts about 5 minutes and each one is exchanged once, and Claude Code
+          # rereads the file on every refresh, so keep a fresh one there for the whole run.
+          fetch_identity() {
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" \
+              | python3 -c 'import json, sys; print(json.load(sys.stdin)["value"], end="")' > "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" \
+              && mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          }
+          umask 077
+          fetch_identity
+          ( while sleep 60; do fetch_identity || echo "identity token refresh failed; retrying"; done ) &
+          refresher=$!
+          trap 'kill "$refresher" 2>/dev/null || true' EXIT
           export ANTHROPIC_FEDERATION_RULE_ID="$FEDERATION_RULE_ID" ANTHROPIC_ORGANIZATION_ID="$ORGANIZATION_ID"
           [ -n "$SERVICE_ACCOUNT_ID" ] && export ANTHROPIC_SERVICE_ACCOUNT_ID="$SERVICE_ACCOUNT_ID"
           [ -n "$WORKSPACE_ID" ] && export ANTHROPIC_WORKSPACE_ID="$WORKSPACE_ID"
-          unset ANTHROPIC_API_KEY FEDERATION_RULE_ID ORGANIZATION_ID SERVICE_ACCOUNT_ID WORKSPACE_ID
+          unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN FEDERATION_RULE_ID ORGANIZATION_ID SERVICE_ACCOUNT_ID WORKSPACE_ID
           if [ "$WORKER" = smoke ]; then
-            exec python3 factory/tools/smoke.py
+            python3 factory/tools/smoke.py
+            exit $?
           fi
           set +e
           if [ -n "$ITEM" ]; then

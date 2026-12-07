@@ -34,6 +34,8 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 - **状態は保存しない**：Factory の作業状態は Issue のラベル・コメントと PR にあり、ランナーは使い捨てです。
   ワーカーの二重実行は `concurrency` で防ぎます。実行記録はジョブ内で捨て、ジョブサマリーには状態・時間・
   費用・要約 1 行だけを出します（trace は出しません）。
+- **OIDC トークンの更新**：GitHub の OIDC トークンは約 5 分で失効し、1 回の交換にしか使えないため、
+  実行中はバックグラウンドで 60 秒ごとにトークンファイルを書き換えます（Claude Code は更新のたびにファイルを読み直す）。
 - **実行時間は 1 時間未満**：App トークンと Anthropic の短命トークンが 1 時間で切れるため、
   learn のタイムアウトは 50 分にしています（`plan.py` のテストが全ワーカーを検査します）。
 
@@ -48,11 +50,14 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
    `instance/factory-config.json` の `botLogins` を `<app slug>[bot]` に置き換える。
 3. **Environment `factory`** を作成し、デプロイ可能ブランチを `main` に限定。シークレット
    `FACTORY_APP_PRIVATE_KEY`（App の秘密鍵）を登録する。
-4. **Anthropic Console の Workload identity** で GitHub Actions 用のフェデレーションを作成する。
-   OIDC トークンの subject は `repo:moritalous/claude-code-factory-manual-sample:environment:factory` になります。
-5. **リポジトリ変数**：`FACTORY_APP_ID`、`ANTHROPIC_OIDC_AUDIENCE`、`ANTHROPIC_FEDERATION_RULE_ID`、
-   `ANTHROPIC_ORGANIZATION_ID`、必要に応じて `ANTHROPIC_SERVICE_ACCOUNT_ID` / `ANTHROPIC_WORKSPACE_ID`、
-   任意で `CLAUDE_CODE_VERSION`。
+4. **Anthropic Console の Workload identity**（`platform.claude.com/keys/workload-identity` → Connect workload →
+   GitHub Actions）でフェデレーションを作成する。issuer は `https://token.actions.githubusercontent.com`、
+   audience は `https://api.anthropic.com`、subject は `repo:moritalous/claude-code-factory-manual-sample:environment:factory`
+   （ジョブが Environment `factory` を使うため）。
+5. **変数**（Environment `factory` に。`FACTORY_SCHEDULE_ENABLED` だけはリポジトリ変数）：`FACTORY_APP_ID`、
+   `ANTHROPIC_FEDERATION_RULE_ID`（`fdrl_...`）、`ANTHROPIC_ORGANIZATION_ID`（UUID）、ルールが複数ワークスペースを
+   対象にする場合は `ANTHROPIC_WORKSPACE_ID`（`wrkspc_...`）、任意で `ANTHROPIC_SERVICE_ACCOUNT_ID`（`svac_...`）、
+   `ANTHROPIC_OIDC_AUDIENCE`（既定 `https://api.anthropic.com`）、`CLAUDE_CODE_VERSION`。
 6. **ラベル**：スコープラベル `factory`、列ラベル `intake` / `review` / `release`、
    `manual/workers/common/vocabulary.md` のラベル。スコープラベルを自動で付けるテンプレートやワークフローは作らない。
 7. **確認**：Actions から `factory` を手動実行（worker=`smoke`）→ Issue を 1 件作って `factory` ラベルを付け、
