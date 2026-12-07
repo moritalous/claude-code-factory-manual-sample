@@ -42,7 +42,8 @@
       "dir": "/home/runner/factory/pages"
     },
     "harness": {
-      "use": "claude-code"
+      "use": "claude-code",
+      "model": "claude-sonnet-5-5"
     }
   },
   "workers": {

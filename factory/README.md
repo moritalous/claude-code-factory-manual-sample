@@ -7,7 +7,7 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 | パス | 内容 |
 |---|---|
 | `manual/` | Manual 本体（git submodule、コミット `593e65e` に固定） |
-| `instance/factory-config.json` | インスタンス設定（ボード＝この repo の Issues、ハーネス＝`claude-code`、タイムゾーン UTC） |
+| `instance/factory-config.json` | インスタンス設定（ボード＝この repo の Issues、ハーネス＝`claude-code`、全ワーカー共通のモデル＝`integrations.harness.model`、タイムゾーン UTC） |
 | `instance/rules.md` | すべての実行に入るルール（PR ゲート、触ってはいけない場所、認証情報の扱い） |
 | `instance/integrations/harness/claude-code/` | Claude Code ハーネス（kiro-cli の置き換え） |
 | `instance/hosts/github-actions.json` | GitHub ホストランナー用のホストプロファイル |
