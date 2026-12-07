@@ -54,7 +54,7 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
    GitHub Actions）でフェデレーションを作成する。issuer は `https://token.actions.githubusercontent.com`、
    audience は `https://api.anthropic.com`、subject は `repo:moritalous/claude-code-factory-manual-sample:environment:factory`
    （ジョブが Environment `factory` を使うため）。
-5. **変数**（Environment `factory` に。`FACTORY_SCHEDULE_ENABLED` だけはリポジトリ変数）：`FACTORY_APP_ID`、
+5. **変数**（Environment `factory` に。`FACTORY_SCHEDULE_ENABLED` だけはリポジトリ変数）：`FACTORY_APP_CLIENT_ID`（App の Client ID）、
    `ANTHROPIC_FEDERATION_RULE_ID`（`fdrl_...`）、`ANTHROPIC_ORGANIZATION_ID`（UUID）、ルールが複数ワークスペースを
    対象にする場合は `ANTHROPIC_WORKSPACE_ID`（`wrkspc_...`）、任意で `ANTHROPIC_SERVICE_ACCOUNT_ID`（`svac_...`）、
    `ANTHROPIC_OIDC_AUDIENCE`（既定 `https://api.anthropic.com`）、`CLAUDE_CODE_VERSION`。
