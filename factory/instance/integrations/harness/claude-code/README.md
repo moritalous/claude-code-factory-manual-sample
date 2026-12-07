@@ -39,5 +39,5 @@ needs), which `ENV` keeps in every run. Do not also set `ANTHROPIC_API_KEY`: it 
 federation.
 
 ```json
-"integrations": { "harness": { "use": "claude-code", "model": "claude-sonnet-5-5" } }
+"integrations": { "harness": { "use": "claude-code", "model": "claude-opus-5-5" } }
 ```

@@ -12,9 +12,6 @@ import os
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
-
-CONFIG = Path(__file__).resolve().parents[1] / "instance" / "factory-config.json"
 
 
 def check(name: str, ok: bool, detail: str = "") -> None:
@@ -32,15 +29,11 @@ def main() -> int:
     missing = [v for v in ("ANTHROPIC_IDENTITY_TOKEN_FILE", "ANTHROPIC_FEDERATION_RULE_ID", "ANTHROPIC_ORGANIZATION_ID")
                if not os.environ.get(v)]
     check("federation variables are set", not missing, ", ".join(missing))
-    # Ask the model the workers use (integrations.harness.model), so the smoke run proves that one is reachable.
-    model = json.loads(CONFIG.read_text())["integrations"]["harness"].get("model")
-    argv = ["claude", "-p", "--output-format", "json", "--no-session-persistence",
-            "--strict-mcp-config", "--permission-mode", "dontAsk", "--max-turns", "1"]
-    if model:
-        argv += ["--model", model]
     with tempfile.TemporaryDirectory() as config:
         env = dict(os.environ, CLAUDE_CONFIG_DIR=config)
-        run = subprocess.run(argv + ["--", "Reply with the single word ok."],
+        run = subprocess.run(["claude", "-p", "--output-format", "json", "--no-session-persistence",
+                              "--strict-mcp-config", "--permission-mode", "dontAsk", "--max-turns", "1",
+                              "--", "Reply with the single word ok."],
                              capture_output=True, text=True, env=env, timeout=300)
     try:
         out = json.loads(run.stdout.strip().splitlines()[-1])
@@ -49,7 +42,6 @@ def main() -> int:
     answer = str(out.get("result") or "").strip().lower()
     check("Claude Code answers", run.returncode == 0 and not out.get("is_error") and "ok" in answer,
           answer[:200] or run.stderr.strip()[-300:])
-    print(f"model: {model or '(Claude Code default)'}; used: {', '.join(sorted(out.get('modelUsage') or {})) or '?'}")
     print(f"cost: {out.get('total_cost_usd')}")
     return 0
 

@@ -7,7 +7,7 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 | パス | 内容 |
 |---|---|
 | `manual/` | Manual 本体（git submodule、コミット `593e65e` に固定） |
-| `instance/factory-config.json` | インスタンス設定（ボード＝この repo の Issues、ハーネス＝`claude-code`、全ワーカー共通のモデル＝`integrations.harness.model`、タイムゾーン UTC） |
+| `instance/factory-config.json` | インスタンス設定（ボード＝この repo の Issues、ハーネス＝`claude-code`、タイムゾーン UTC） |
 | `instance/rules.md` | すべての実行に入るルール（PR ゲート、触ってはいけない場所、認証情報の扱い） |
 | `instance/integrations/harness/claude-code/` | Claude Code ハーネス（kiro-cli の置き換え） |
 | `instance/hosts/github-actions.json` | GitHub ホストランナー用のホストプロファイル |
@@ -15,7 +15,6 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 | `github-permissions.json` | ワーカーごとの GitHub App トークン権限 |
 | `tools/plan.py` | ワークフローのスケジュール同期と、実行マトリクスの生成 |
 | `tools/smoke.py`, `tools/summary.py` | セットアップ確認、ジョブサマリー出力 |
-| `tools/guard.py` | Factory 自身の PR が、許可された設定以外の Factory を変更していないかの検査 |
 | `tests/` | ハーネスと `plan.py` のテスト |
 | `dry-run.sh` | バンドルをレンダリングし、各ワーカーが実行するコマンドを表示（何も実行しない） |
 
@@ -24,7 +23,6 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 | ワークフロー | 役割 |
 |---|---|
 | `factory.yml` | ワーカーの実行（スケジュール、または手動実行） |
-| `factory-guard.yml` | すべての PR で `tools/guard.py` を実行（main の必須チェックにする） |
 | `factory-check.yml` | `factory/` 変更時のテスト、レンダリング、ドライラン、スケジュール整合チェック |
 | `app-ci.yml` | `app/` の lint と build |
 
@@ -41,18 +39,10 @@ Claude Code で、GitHub Actions 上で動かすためのインスタンス一�
 - **実行時間は 1 時間未満**：App トークンと Anthropic の短命トークンが 1 時間で切れるため、
   learn のタイムアウトは 50 分にしています（`plan.py` のテストが全ワーカーを検査します）。
 
-- **Factory 自身の変更は 1 キーだけ**：Factory が Issue 経由で変更してよいのは
-  `instance/factory-config.json` の `integrations.harness.model`（全エージェントワーカーのモデル）だけです。
-  `rules.md` で指示したうえで、`factory-guard` が bot の作成した PR、または bot のコミットを含む PR を検査し、
-  ほかの `factory/`、`.github/`、`.gitmodules` の変更や、設定ファイルのほかのキーの変更があれば失敗させます。
-  ガードはベースブランチ側の `guard.py` を使うため、PR がガード自体を書き換えて通ることはできません。
-  許可するキーを増やすときは、人が `tools/guard.py` の `EDITABLE` を変更します。
-
 ## セットアップ（人が行う作業）
 
 1. **ブランチ保護**（main）：人のレビュー必須、"Dismiss stale pull request approvals when new commits are pushed"、
    "Require approval of the most recent reviewable push" を有効にし、App をバイパス対象に入れない。
-   必須ステータスチェックに `guard`（`factory-guard` ワークフロー）を加える。
    design の仕様 PR マージのため "Allow auto-merge" を有効にする。
 2. **GitHub App** を作成し、この repo にインストールする。権限は `github-permissions.json` の和集合
    （Contents / Issues / Pull requests / Actions: read & write、Checks / Commit statuses: read、Metadata: read）。
